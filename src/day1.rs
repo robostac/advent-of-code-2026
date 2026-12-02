@@ -20,7 +20,7 @@ pub fn part1(input: &str) -> u64 {
 
 #[aoc(day1, part2)]
 pub fn part2(input: &str) -> u64 {
-    let mut v = process(input);
+    let v = process(input);
     v[0].0 * v[1].0 * v[2].0
 }
 
