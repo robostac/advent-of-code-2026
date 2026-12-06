@@ -74,52 +74,53 @@ pub fn part1(input: &str) -> i64 {
     grid[&(x / 2, y / 2)]
 }
 
-fn rotate(grid: &HashMap<(i64, i64), i64>, x: i64, y: i64) -> HashMap<(i64, i64), i64> {
-    grid.iter()
-        .map(|(c, v)| ((x - c.1, c.0), *v))
-        .collect::<HashMap<(i64, i64), i64>>()
+fn rotate(c: (i64, i64), max: i64) -> (i64, i64) {
+    (max - c.1, c.0)
 }
 
-fn flip(grid: &HashMap<(i64, i64), i64>, x: i64, y: i64) -> HashMap<(i64, i64), i64> {
-    grid.iter()
-        .map(|(c, v)| ((x - c.0, c.1), *v))
-        .collect::<HashMap<(i64, i64), i64>>()
-}
-
-fn is_good(grid: &HashMap<(i64, i64), i64>) -> bool {
-    for (p, v) in grid.iter() {
-        if *v <= 3 {
-            println!("{:?} {:?}", p, v);
-        }
-        if *v == 1 && *p != (47, 30) {
-            return false;
-        }
-        if *v == 2 && *p != (29, 59) {
-            return false;
-        }
-        if *v == 3 && *p != (56, 35) {
-            return false;
-        }
-    }
-    true
+fn flip(c: (i64, i64), max: i64) -> (i64, i64) {
+    (max - c.0, c.1)
 }
 
 #[aoc(day6, part2)]
 pub fn part2(input: &str) -> String {
     let nodes = adj(input);
-    let (mut grid, x, y) = get_grid(nodes);
+    let (grid, _, y) = get_grid(nodes);
+    let mut coords = [(0, 0); 4];
+    for (c, v) in grid {
+        match v {
+            1 => coords[0] = c,
+            2 => coords[1] = c,
+            3 => coords[2] = c,
+            2026 => coords[3] = c,
+            _ => {}
+        };
+    }
+    let targets = [(47, 30), (29, 59), (56, 35)];
     for _ in 0..2 {
         for _ in 0..4 {
-            if is_good(&grid) {
-                for (c, v) in grid.iter() {
-                    if *v == 2026 {
-                        return format!("{},{}", c.0, c.1);
-                    }
+            let dx = targets[0].0 - coords[0].0;
+            let dy = targets[0].1 - coords[0].1;
+            // println!("{:?}", coords);
+            if targets
+                .iter()
+                .enumerate()
+                .all(|(i, c)| c.0 == coords[i].0 + dx && c.1 == coords[i].1 + dy)
+            {
+                let mut mm = coords.clone();
+                for p in mm.iter_mut() {
+                    p.0 += dx;
+                    p.1 += dy;
                 }
+                return format!("{},{}", mm[3].0, mm[3].1);
             }
-            grid = rotate(&grid, x, y);
+            for p in coords.iter_mut() {
+                *p = rotate(*p, y);
+            }
         }
-        grid = flip(&grid, x, y);
+        for p in coords.iter_mut() {
+            *p = flip(*p, y);
+        }
     }
     panic!()
 }
