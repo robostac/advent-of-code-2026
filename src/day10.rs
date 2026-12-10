@@ -67,8 +67,6 @@ fn val(robots: &[(i64, i64)]) -> u128 {
         .sum()
 }
 
-// println!("{:?} {}", p, plen);
-
 fn solve_group(grid: &HashMap<(i64, i64), Tile>, robots: &Vec<(i64, i64)>) -> i64 {
     let mut visit = HashSet::new();
     let mut next = VecDeque::new();
@@ -129,7 +127,6 @@ pub fn part2(input: &str) -> i64 {
             .map(|x| *x.0)
             .collect::<Vec<_>>();
         reg_total += solve_group(&reg, &robots);
-        println!("{}", reg_total);
         total *= reg_total;
     }
     total
