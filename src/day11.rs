@@ -29,18 +29,18 @@ pub fn part2(input: &str) -> i64 {
     options.push((2026, 2026));
     for l in input.lines().rev() {
         let inst = l.split_ascii_whitespace().collect::<Vec<_>>();
+        let val;
+        let add;
+        if inst[2] == "acc" {
+            val = inst[4].parse::<i64>().unwrap();
+            add = true;
+        } else {
+            val = inst[2].parse::<i64>().unwrap();
+            add = false;
+        }
         if inst.len() == 9 {
             let mut next = Vec::new();
             let val_cond = inst[8].parse::<i64>().unwrap();
-            let val;
-            let add;
-            if inst[2] == "acc" {
-                val = inst[4].parse::<i64>().unwrap();
-                add = true;
-            } else {
-                val = inst[2].parse::<i64>().unwrap();
-                add = false;
-            }
             for p in options {
                 let mut np = p;
                 if add {
@@ -92,12 +92,10 @@ pub fn part2(input: &str) -> i64 {
             options = next;
         } else {
             for p in options.iter_mut() {
-                if inst[2] == "acc" {
-                    let val = inst[4].parse::<i64>().unwrap();
+                if add {
                     p.0 = p.0.saturating_sub(val);
                     p.1 = p.1.saturating_sub(val);
                 } else {
-                    let val = inst[2].parse::<i64>().unwrap();
                     let np = *p;
                     p.1 = np.0.saturating_sub(val).saturating_mul(-1);
                     p.0 = np.1.saturating_sub(val).saturating_mul(-1);
